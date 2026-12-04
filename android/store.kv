@@ -1,0 +1,638 @@
+#:import dp kivy.metrics.dp
+
+<Label>:
+    font_name: app.font_name
+    font_size: '15sp'
+
+<Button>:
+    font_name: app.font_name
+    font_size: '15sp'
+    background_color: 1,1,1,0
+    color: 0.12,0.12,0.14,1
+
+<TextInput>:
+    font_name: app.font_name
+    font_size: '16sp'
+
+<Spinner>:
+    font_name: app.font_name
+
+<NavButton@Button>:
+    background_color: 0,0,0,0
+    color: 1,1,1,1
+    font_size: '12sp'
+
+<BottomNav@BoxLayout>:
+    size_hint_y: None
+    height: dp(58)
+    spacing: dp(2)
+    padding: [dp(2), dp(4)]
+    canvas.before:
+        Color:
+            rgb: 0.10, 0.10, 0.12, 1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+    NavButton:
+        text: 'الرئيسية'
+        on_press: app.navigate('home')
+    NavButton:
+        text: 'السلة'
+        on_press: app.navigate('cart')
+    NavButton:
+        text: 'طلباتي'
+        on_press: app.load_orders()
+    NavButton:
+        text: 'حسابي'
+        on_press: app.navigate('profile')
+
+# ------------------------------------------------------------- custom rows
+<CategoryChip>:
+    background_color: 1,1,1,1
+    color: 0.15,0.15,0.15,1
+    font_size: '13sp'
+    size_hint_y: None
+    height: dp(45)
+
+<ProductCard>:
+    orientation: 'vertical'
+    size_hint_y: None
+    height: dp(245)
+    padding: dp(3)
+    spacing: dp(2)
+    canvas.before:
+        Color:
+            rgb: 1,1,1,1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+    AsyncImage:
+        source: root.product.get('image','') if root.product else ''
+        size_hint_y: None
+        height: dp(145)
+    Label:
+        text: (root.product.get('name','') if root.product else '')[:34]
+        size_hint_y: None
+        height: dp(42)
+        text_size: self.width, None
+        font_size: '13sp'
+    Label:
+        text: app.money(root.product.get('price',0)) if root.product else ''
+        size_hint_y: None
+        height: dp(28)
+        color: 1,0.42,0,1
+        bold: True
+
+<CartItemRow>:
+    orientation: 'horizontal'
+    size_hint_y: None
+    height: dp(95)
+    padding: dp(6)
+    spacing: dp(6)
+    canvas.before:
+        Color:
+            rgb: 0.96,0.96,0.97,1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+    AsyncImage:
+        source: root.item.get('image','') if root.item else ''
+        size_hint_x: None
+        width: dp(70)
+    BoxLayout:
+        orientation: 'vertical'
+        Label:
+            text: root.item.get('name','') if root.item else ''
+            text_size: self.width, None
+            size_hint_y: None
+            height: dp(32)
+            font_size: '13sp'
+        Label:
+            text: app.money(root.item.get('line_total',0)) if root.item else ''
+            size_hint_y: None
+            height: dp(25)
+            color: 1,0.42,0,1
+            bold: True
+        BoxLayout:
+            size_hint_y: None
+            height: dp(34)
+            Button:
+                text: '−'
+                on_press: app.change_cart_qty(root.item.get('id'), -1)
+            Label:
+                text: str(root.item.get('qty',1)) if root.item else '1'
+            Button:
+                text: '+'
+                on_press: app.change_cart_qty(root.item.get('id'), 1)
+            Button:
+                text: 'حذف'
+                font_size: '12sp'
+                color: 0.8,0.1,0.1,1
+                on_press: app.remove_cart_item(root.item.get('id'))
+
+<OrderRow>:
+    orientation: 'vertical'
+    size_hint_y: None
+    height: dp(130)
+    padding: dp(10)
+    spacing: dp(2)
+    canvas.before:
+        Color:
+            rgb: 0.97,0.97,0.98,1
+        Rectangle:
+            pos: self.pos
+            size: self.size
+    Label:
+        text: 'طلب رقم #' + str(root.order.get('id','')) if root.order else ''
+        bold: True
+        size_hint_y: None
+        height: dp(28)
+    Label:
+        text: 'المجموع: ' + app.money(root.order.get('total',0)) if root.order else ''
+        size_hint_y: None
+        height: dp(26)
+        color: 1,0.42,0,1
+    Label:
+        text: 'الحالة: ' + str(root.order.get('status','')) if root.order else ''
+        size_hint_y: None
+        height: dp(26)
+    Label:
+        text: 'التاريخ: ' + str(root.order.get('created_at',''))[:10] if root.order else ''
+        size_hint_y: None
+        height: dp(26)
+        font_size: '12sp'
+
+# ------------------------------------------------------------- screens
+<LoginScreen@Screen>:
+    name: 'login'
+    BoxLayout:
+        orientation: 'vertical'
+        canvas.before:
+            Color:
+                rgb: 1,1,1,1
+            Rectangle:
+                pos: self.pos
+                size: self.size
+        Widget:
+            size_hint_y: None
+            height: dp(45)
+        Label:
+            text: 'ماركة'
+            font_size: '42sp'
+            bold: True
+            color: 1,0.42,0,1
+            size_hint_y: None
+            height: dp(80)
+        Label:
+            text: 'تسوّق أحدث المنتجات بسهولة'
+            color: 0.35,0.35,0.35,1
+            size_hint_y: None
+            height: dp(35)
+        BoxLayout:
+            orientation: 'vertical'
+            size_hint_y: None
+            height: dp(230)
+            padding: [dp(35), dp(10)]
+            spacing: dp(10)
+            TextInput:
+                id: email
+                hint_text: 'البريد الإلكتروني'
+                multiline: False
+            TextInput:
+                id: password
+                hint_text: 'كلمة المرور'
+                password: True
+                multiline: False
+            Button:
+                text: 'تسجيل الدخول'
+                background_color: 1,0.42,0,1
+                color: 1,1,1,1
+                size_hint_y: None
+                height: dp(50)
+                on_press: app.do_login(email.text, password.text)
+        Button:
+            text: 'ليس لديك حساب؟ أنشئ حساباً'
+            size_hint_y: None
+            height: dp(45)
+            color: 1,0.42,0,1
+            on_press: app.navigate('register')
+        Widget:
+
+<RegisterScreen@Screen>:
+    name: 'register'
+    BoxLayout:
+        orientation: 'vertical'
+        Widget:
+            size_hint_y: None
+            height: dp(25)
+        Label:
+            text: 'إنشاء حساب جديد'
+            font_size: '26sp'
+            color: 1,0.42,0,1
+            size_hint_y: None
+            height: dp(60)
+        ScrollView:
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                padding: [dp(30), dp(15)]
+                spacing: dp(10)
+                TextInput:
+                    id: r_name
+                    hint_text: 'الاسم الكامل'
+                    multiline: False
+                    size_hint_y: None
+                    height: dp(48)
+                TextInput:
+                    id: r_email
+                    hint_text: 'البريد الإلكتروني'
+                    multiline: False
+                    size_hint_y: None
+                    height: dp(48)
+                TextInput:
+                    id: r_phone
+                    hint_text: 'رقم الهاتف'
+                    multiline: False
+                    size_hint_y: None
+                    height: dp(48)
+                TextInput:
+                    id: r_password
+                    hint_text: 'كلمة المرور (6 أحرف على الأقل)'
+                    password: True
+                    multiline: False
+                    size_hint_y: None
+                    height: dp(48)
+                Button:
+                    text: 'تسجيل'
+                    background_color: 1,0.42,0,1
+                    color: 1,1,1,1
+                    size_hint_y: None
+                    height: dp(50)
+                    on_press: app.do_register(r_name.text, r_email.text, r_password.text, r_phone.text)
+                Button:
+                    text: 'لديك حساب؟ تسجيل الدخول'
+                    size_hint_y: None
+                    height: dp(45)
+                    color: 1,0.42,0,1
+                    on_press: app.navigate('login')
+
+<HomeScreen@Screen>:
+    name: 'home'
+    BoxLayout:
+        orientation: 'vertical'
+        BoxLayout:
+            size_hint_y: None
+            height: dp(105)
+            canvas.before:
+                Color:
+                    rgb: 1, 0.42, 0, 1
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+            BoxLayout:
+                padding: [dp(10), dp(18)]
+                spacing: dp(8)
+                TextInput:
+                    id: search
+                    hint_text: 'ابحث عن منتج...'
+                    multiline: False
+                    size_hint_x: 0.72
+                Button:
+                    text: 'بحث'
+                    size_hint_x: 0.28
+                    background_color: 0.12,0.12,0.14,1
+                    color: 1,1,1,1
+                    on_press: app.do_search(search.text)
+        BoxLayout:
+            size_hint_y: None
+            height: dp(70)
+            padding: [dp(8), dp(6)]
+            ScrollView:
+                do_scroll_x: True
+                do_scroll_y: False
+                BoxLayout:
+                    id: categories_box
+                    orientation: 'horizontal'
+                    size_hint_x: None
+                    width: self.minimum_width
+                    spacing: dp(6)
+        ScrollView:
+            GridLayout:
+                id: products_grid
+                cols: 2
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(8)
+                padding: dp(8)
+        BottomNav:
+
+<ProductScreen@Screen>:
+    name: 'product'
+    BoxLayout:
+        orientation: 'vertical'
+        BoxLayout:
+            size_hint_y: None
+            height: dp(50)
+            canvas.before:
+                Color:
+                    rgb: 1, 0.42, 0, 1
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+            Button:
+                text: '‹ رجوع'
+                size_hint_x: 0.25
+                color: 1,1,1,1
+                on_press: app.navigate('home')
+            Label:
+                text: 'تفاصيل المنتج'
+                size_hint_x: 0.75
+                color: 1,1,1,1
+                font_size: '18sp'
+        ScrollView:
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                padding: dp(12)
+                spacing: dp(8)
+                AsyncImage:
+                    id: p_image
+                    size_hint_y: None
+                    height: dp(280)
+                Label:
+                    id: p_name
+                    size_hint_y: None
+                    height: dp(60)
+                    font_size: '19sp'
+                    bold: True
+                Label:
+                    id: p_price
+                    size_hint_y: None
+                    height: dp(35)
+                    color: 1,0.42,0,1
+                    font_size: '22sp'
+                    bold: True
+                Label:
+                    id: p_old
+                    size_hint_y: None
+                    height: dp(28)
+                    font_size: '13sp'
+                    color: 0.5,0.5,0.5,1
+                Label:
+                    id: p_desc
+                    size_hint_y: None
+                    height: dp(110)
+                    text_size: self.width, None
+                    font_size: '14sp'
+                Label:
+                    id: p_stock
+                    size_hint_y: None
+                    height: dp(30)
+                    color: 0.2,0.6,0.2,1
+                BoxLayout:
+                    size_hint_y: None
+                    height: dp(50)
+                    Button:
+                        text: '−'
+                        font_size: '24sp'
+                        on_press: app.change_qty_field(-1)
+                    Label:
+                        id: p_qty
+                        text: '1'
+                        font_size: '20sp'
+                    Button:
+                        text: '+'
+                        font_size: '24sp'
+                        on_press: app.change_qty_field(1)
+                Button:
+                    text: 'أضف إلى السلة'
+                    background_color: 1,0.42,0,1
+                    color: 1,1,1,1
+                    size_hint_y: None
+                    height: dp(52)
+                    on_press: app.add_current_to_cart()
+        BottomNav:
+
+<CartScreen@Screen>:
+    name: 'cart'
+    BoxLayout:
+        orientation: 'vertical'
+        BoxLayout:
+            size_hint_y: None
+            height: dp(56)
+            canvas.before:
+                Color:
+                    rgb: 1,1,1,1
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+            Label:
+                text: 'سلة التسوق'
+                font_size: '20sp'
+                bold: True
+            Label:
+                text: str(app.cart_count) + ' منتجات'
+                size_hint_x: 0.35
+                color: 1,0.42,0,1
+        ScrollView:
+            BoxLayout:
+                id: cart_box
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(8)
+                padding: dp(8)
+        BoxLayout:
+            size_hint_y: None
+            height: dp(110)
+            padding: [dp(12), dp(8)]
+            spacing: dp(8)
+            orientation: 'vertical'
+            Label:
+                id: cart_total
+                text: '0 ر.س'
+                font_size: '20sp'
+                bold: True
+                color: 1,0.42,0,1
+            Button:
+                text: 'إتمام الطلب'
+                background_color: 1,0.42,0,1
+                color: 1,1,1,1
+                size_hint_y: None
+                height: dp(48)
+                on_press: app.go_checkout()
+        BottomNav:
+
+<CheckoutScreen@Screen>:
+    name: 'checkout'
+    BoxLayout:
+        orientation: 'vertical'
+        BoxLayout:
+            size_hint_y: None
+            height: dp(56)
+            canvas.before:
+                Color:
+                    rgb: 1, 0.42, 0, 1
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+            Button:
+                text: '‹ رجوع'
+                size_hint_x: 0.25
+                color: 1,1,1,1
+                on_press: app.navigate('cart')
+            Label:
+                text: 'إتمام الطلب'
+                size_hint_x: 0.75
+                color: 1,1,1,1
+                font_size: '18sp'
+        ScrollView:
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                padding: dp(16)
+                spacing: dp(12)
+                TextInput:
+                    id: co_address
+                    hint_text: 'عنوان التوصيل الكامل'
+                    multiline: True
+                    size_hint_y: None
+                    height: dp(90)
+                TextInput:
+                    id: co_phone
+                    hint_text: 'رقم الهاتف'
+                    multiline: False
+                    size_hint_y: None
+                    height: dp(48)
+                Label:
+                    text: 'المجموع'
+                    size_hint_y: None
+                    height: dp(30)
+                Label:
+                    id: co_total
+                    text: '0 ر.س'
+                    size_hint_y: None
+                    height: dp(40)
+                    color: 1,0.42,0,1
+                    font_size: '20sp'
+                    bold: True
+                Label:
+                    text: 'طريقة الدفع'
+                    size_hint_y: None
+                    height: dp(30)
+                Spinner:
+                    id: co_method
+                    values: 'الدفع عند الاستلام', 'بطاقة بنكية (Stripe)'
+                    size_hint_y: None
+                    height: dp(48)
+                Button:
+                    text: 'تأكيد الطلب'
+                    background_color: 1,0.42,0,1
+                    color: 1,1,1,1
+                    size_hint_y: None
+                    height: dp(52)
+                    on_press: app.place_order(co_address.text, co_phone.text, 'stripe' if co_method.text == 'بطاقة بنكية (Stripe)' else 'cod')
+        BottomNav:
+
+<OrdersScreen@Screen>:
+    name: 'orders'
+    BoxLayout:
+        orientation: 'vertical'
+        BoxLayout:
+            size_hint_y: None
+            height: dp(56)
+            canvas.before:
+                Color:
+                    rgb: 1, 0.42, 0, 1
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+            Label:
+                text: 'طلباتي'
+                font_size: '20sp'
+                color: 1,1,1,1
+                bold: True
+        ScrollView:
+            BoxLayout:
+                id: orders_box
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: dp(8)
+                padding: dp(8)
+        BottomNav:
+
+<ProfileScreen@Screen>:
+    name: 'profile'
+    BoxLayout:
+        orientation: 'vertical'
+        BoxLayout:
+            size_hint_y: None
+            height: dp(56)
+            canvas.before:
+                Color:
+                    rgb: 1, 0.42, 0, 1
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+            Label:
+                text: 'حسابي'
+                font_size: '20sp'
+                color: 1,1,1,1
+                bold: True
+        ScrollView:
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_y: None
+                height: self.minimum_height
+                padding: dp(20)
+                spacing: dp(14)
+                Label:
+                    text: 'الاسم: ' + (app.user.get('name','') if app.user else '')
+                    size_hint_y: None
+                    height: dp(40)
+                Label:
+                    text: 'البريد: ' + (app.user.get('email','') if app.user else '')
+                    size_hint_y: None
+                    height: dp(40)
+                Button:
+                    text: 'فتح المتجر في المتصفح'
+                    background_color: 0.95,0.95,0.95,1
+                    size_hint_y: None
+                    height: dp(50)
+                    on_press: app.open_web_store()
+                Button:
+                    text: 'طلباتي'
+                    background_color: 0.95,0.95,0.95,1
+                    size_hint_y: None
+                    height: dp(50)
+                    on_press: app.load_orders()
+                Button:
+                    text: 'تسجيل الخروج'
+                    background_color: 0.9,0.2,0.2,1
+                    color: 1,1,1,1
+                    size_hint_y: None
+                    height: dp(50)
+                    on_press: app.logout()
+        BottomNav:
+
+ScreenManager:
+    LoginScreen:
+        name: 'login'
+    RegisterScreen:
+        name: 'register'
+    HomeScreen:
+        name: 'home'
+    ProductScreen:
+        name: 'product'
+    CartScreen:
+        name: 'cart'
+    CheckoutScreen:
+        name: 'checkout'
+    OrdersScreen:
+        name: 'orders'
+    ProfileScreen:
+        name: 'profile'
