@@ -621,7 +621,9 @@ def admin_orders():
     out = []
     for o in orders:
         d = db.row_to_dict(o)
-        d["customer"] = db.query("SELECT name, email FROM users WHERE id = ?", (o["user_id"],), one=True)
+        d["customer"] = db.row_to_dict(
+            db.query("SELECT name, email FROM users WHERE id = ?", (o["user_id"],), one=True)
+        )
         d["items"] = [
             db.row_to_dict(i)
             for i in db.query("SELECT * FROM order_items WHERE order_id = ?", (o["id"],))
