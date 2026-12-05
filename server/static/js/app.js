@@ -337,7 +337,7 @@
       updateCartUI(cart);
       toast('تمت الإضافة إلى السلة 🛍️', 'success');
       closeModal();
-      openCart();
+      // ما نفتح السلة تلقائياً عشان ما نزعج الزبون — يفتحها بس لما يضغط أيقونة السلة
     } catch (e) { toast(e.message, 'error'); }
   }
 
