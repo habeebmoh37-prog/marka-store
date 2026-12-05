@@ -146,10 +146,18 @@
   /* ------------------------------ العرض ------------------------------ */
   function applySettings() {
     const s = state.settings;
-    document.title = (s.store_name || 'ماركة') + ' | تسوّق أونلاين';
+    const name = s.store_name || 'ماركة';
+    document.title = name + ' | تسوّق أونلاين';
     document.querySelectorAll('.logo').forEach(function (el) {
-      el.innerHTML = esc(s.store_name || 'ماركة') + '<span>.</span>';
+      el.setAttribute('aria-label', name + ' - الرئيسية');
+      el.innerHTML = esc(name) + '<span>.</span>';
     });
+    const meta = $('metaDesc');
+    if (meta) meta.setAttribute('content', name + ' - وجهتك التسوقية للأزياء والإلكترونيات والمنزل بأفضل الأسعار');
+    const copy = $('footerCopy');
+    if (copy) copy.textContent = '© 2026 ' + name + '. جميع الحقوق محفوظة.';
+    const search = $('searchInput');
+    if (search) search.placeholder = 'ابحث في ' + name + '...';
   }
 
   function renderNav() {
