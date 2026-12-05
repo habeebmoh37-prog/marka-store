@@ -138,6 +138,7 @@ def currency_label():
     return {
         "SAR": "ر.س",
         "IQD": "د.ع",
+        "JOD": "د.أ",
         "USD": "$",
         "EGP": "ج.م",
         "AED": "د.إ",
