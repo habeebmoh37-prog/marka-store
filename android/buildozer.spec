@@ -10,7 +10,7 @@ requirements = python3,kivy==2.2.1,requests,pyjnius,openssl,charset_normalizer,i
 orientation = portrait
 fullscreen = 0
 android.permissions = INTERNET
-android.api = 35
+android.api = 36
 android.minapi = 21
 android.sdk = 35
 android.ndk = 25b

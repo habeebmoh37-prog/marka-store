@@ -164,6 +164,12 @@ def admin_page():
     return send_from_directory("templates", "admin.html")
 
 
+@app.route("/privacy.html")
+@app.route("/privacy")
+def privacy_page():
+    return send_from_directory("static", "privacy.html")
+
+
 # ---------------------------------------------------------------- public API
 @app.route("/api/health")
 def health():
