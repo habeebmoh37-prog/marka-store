@@ -144,9 +144,44 @@
   }
 
   /* ------------------------------ العرض ------------------------------ */
+  function renderBlocks(ui) {
+    const zones = {
+      top: $('customTop'), hero: $('customHero'),
+      before_products: $('customBeforeProducts'), footer: $('customFooter')
+    };
+    Object.keys(zones).forEach(function (k) { if (zones[k]) zones[k].innerHTML = ''; });
+    const blocks = (ui.blocks || []).filter(function (b) { return b.enabled !== false; })
+      .sort(function (a, b) { return Number(a.sort || 0) - Number(b.sort || 0); });
+    blocks.forEach(function (b) {
+      const el = document.createElement('div');
+      el.className = 'custom-block';
+      if (b.type === 'html') {
+        el.innerHTML = b.body || '';
+      } else {
+        let html = '';
+        if (b.title && b.type !== 'link') html += '<h3>' + esc(b.title) + '</h3>';
+        if (b.type === 'image' && b.image) {
+          html += '<img src="' + esc(b.image) + '" alt="' + esc(b.title || '') + '">';
+        } else if (b.body) {
+          html += '<p>' + esc(b.body).replace(/\n/g, '<br>') + '</p>';
+        }
+        if (b.type === 'link' && b.url) {
+          html += '<a class="btn-link" href="' + esc(b.url) + '" target="_blank" rel="noopener">' +
+            esc(b.title || 'فتح الرابط') + '</a>';
+        }
+        el.innerHTML = html;
+      }
+      const zone = zones[b.position] || zones.before_products;
+      if (zone) zone.appendChild(el);
+    });
+  }
+
   function applySettings() {
     const s = state.settings;
     const ui = s.ui || {};
+    const customStyle = $('customStyle');
+    if (customStyle) customStyle.textContent = ui.custom_css || '';
+    renderBlocks(ui);
     const name = ui.app_name || s.store_name || 'ماركة';
     document.title = name + ' | تسوّق أونلاين';
     document.querySelectorAll('.logo').forEach(function (el) {

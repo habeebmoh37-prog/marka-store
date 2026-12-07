@@ -828,6 +828,51 @@
   }
 
   /* ----------------------------- التحكم بالواجهة ----------------------------- */
+  function emptyBlock() {
+    return { title: '', type: 'text', body: '', image: '', url: '',
+             position: 'before_products', enabled: true, sort: 0 };
+  }
+
+  function renderBlocksEditor(blocks) {
+    var box = $('uiBlocks');
+    if (!box) return;
+    box.innerHTML = '';
+    (blocks || []).forEach(function (b, i) {
+      var row = document.createElement('div');
+      row.setAttribute('data-block', String(i));
+      row.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;padding:12px;margin-bottom:10px;border:1px solid var(--line);border-radius:10px';
+      row.innerHTML =
+        '<div><label>العنوان</label><input class="input" data-f="title" value="' + esc(b.title || '') + '"></div>' +
+        '<div><label>النوع</label><select class="select" data-f="type">' +
+          ['text', 'image', 'link', 'html'].map(function (t) {
+            return '<option value="' + t + '"' + (b.type === t ? ' selected' : '') + '>' + t + '</option>';
+          }).join('') + '</select></div>' +
+        '<div><label>المحتوى / HTML</label><textarea class="input" data-f="body" rows="2">' + esc(b.body || '') + '</textarea></div>' +
+        '<div><label>رابط الصورة</label><input class="input" data-f="image" dir="ltr" value="' + esc(b.image || '') + '"></div>' +
+        '<div><label>الرابط (لنوع link)</label><input class="input" data-f="url" dir="ltr" value="' + esc(b.url || '') + '"></div>' +
+        '<div><label>المكان</label><select class="select" data-f="position">' +
+          [['top', 'أعلى الصفحة'], ['hero', 'داخل البانر'], ['before_products', 'قبل المنتجات'], ['footer', 'قبل الفوتر']].map(function (p) {
+            return '<option value="' + p[0] + '"' + (b.position === p[0] ? ' selected' : '') + '>' + p[1] + '</option>';
+          }).join('') + '</select></div>' +
+        '<div><label>الترتيب</label><input class="input" data-f="sort" type="number" value="' + Number(b.sort || 0) + '"></div>' +
+        '<div style="display:flex;align-items:center;gap:8px"><label><input type="checkbox" data-f="enabled"' + (b.enabled ? ' checked' : '') + '> مفعّل</label>' +
+        '<button type="button" class="btn btn-outline" data-remove-block="' + i + '">حذف</button></div>';
+      box.appendChild(row);
+    });
+  }
+
+  function collectBlocks() {
+    return [].slice.call($('uiBlocks').querySelectorAll('[data-block]')).map(function (row) {
+      function val(f) { var el = row.querySelector('[data-f="' + f + '"]'); return el ? el.value : ''; }
+      return {
+        title: val('title'), type: val('type'), body: val('body'),
+        image: val('image'), url: val('url'), position: val('position'),
+        sort: Number(val('sort') || 0),
+        enabled: !!(row.querySelector('[data-f="enabled"]') || {}).checked
+      };
+    });
+  }
+
   function loadUI() {
     return api('/api/admin/ui').then(function (data) {
       var u = data.ui || {};
@@ -841,6 +886,8 @@
       $('uiNavCart').value = u.nav_cart || '';
       $('uiNavOrders').value = u.nav_orders || '';
       $('uiNavProfile').value = u.nav_profile || '';
+      $('uiCustomCss').value = u.custom_css || '';
+      renderBlocksEditor(u.blocks || []);
 
       var secBox = $('uiSections');
       secBox.innerHTML = '';
@@ -897,6 +944,8 @@
       nav_cart: $('uiNavCart').value.trim(),
       nav_orders: $('uiNavOrders').value.trim(),
       nav_profile: $('uiNavProfile').value.trim(),
+      custom_css: $('uiCustomCss').value,
+      blocks: collectBlocks(),
       sections: sections,
       category_ids: categoryIds
     };
@@ -992,6 +1041,18 @@
     $('settingsSaveBtn').addEventListener('click', saveSettings);
     $('passwordForm').addEventListener('submit', changeAdminPassword);
     $('uiForm').addEventListener('submit', saveUI);
+    $('uiAddBlock').addEventListener('click', function () {
+      var list = collectBlocks();
+      list.push(emptyBlock());
+      renderBlocksEditor(list);
+    });
+    $('uiBlocks').addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-remove-block]');
+      if (!btn) return;
+      var list = collectBlocks();
+      list.splice(Number(btn.getAttribute('data-remove-block')), 1);
+      renderBlocksEditor(list);
+    });
   }
 
   /* -------------------------------- البداية ---------------------------------- */

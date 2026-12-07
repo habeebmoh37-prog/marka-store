@@ -7,7 +7,7 @@ from kivy.clock import Clock
 from kivy.core.text import LabelBase
 from kivy.lang import Builder
 from kivy.metrics import dp
-from kivy.properties import DictProperty, NumericProperty, ObjectProperty, StringProperty
+from kivy.properties import DictProperty, ListProperty, NumericProperty, ObjectProperty, StringProperty
 from kivy.storage.jsonstore import JsonStore
 from kivy.uix.behaviors import ButtonBehavior
 from kivy.uix.boxlayout import BoxLayout
@@ -61,6 +61,7 @@ class MarketApp(App):
     nav_cart = StringProperty("السلة")
     nav_orders = StringProperty("طلباتي")
     nav_profile = StringProperty("حسابي")
+    blocks = ListProperty([])
 
     def build(self):
         self._register_font()
@@ -136,6 +137,8 @@ class MarketApp(App):
             self.nav_cart = ui.get("nav_cart") or "السلة"
             self.nav_orders = ui.get("nav_orders") or "طلباتي"
             self.nav_profile = ui.get("nav_profile") or "حسابي"
+            self.blocks = [b for b in (ui.get("blocks") or []) if b.get("enabled", True)]
+            self.load_extras()
             sections = ui.get("sections") or {}
             nav = self.root.get_screen("home").ids.bottom_nav
             for key, btn_id in (
@@ -380,6 +383,41 @@ class MarketApp(App):
         self.cart = None
         self.navigate("login")
         self.toast("تم تسجيل الخروج")
+
+    def load_extras(self):
+        """يعرض الإضافات الحرة القادمة من لوحة التحكم داخل التطبيق"""
+        if not self.root or "extras" not in self.root.screen_names:
+            return
+        box = self.root.get_screen("extras").ids.extras_box
+        from kivy.uix.label import Label as KLabel
+        from kivy.uix.button import Button as KButton
+        from kivy.uix.image import AsyncImage
+        box.clear_widgets()
+        for b in sorted(self.blocks or [], key=lambda x: x.get("sort", 0)):
+            title = str(b.get("title", ""))
+            if title:
+                lbl = KLabel(text=title, font_name=self.font_name, size_hint_y=None,
+                             height=dp(38), bold=True)
+                lbl.bind(size=lambda w, _: setattr(w, "text_size", w.size))
+                box.add_widget(lbl)
+            if b.get("type") == "image" and b.get("image"):
+                img = AsyncImage(source=str(b["image"]), size_hint_y=None, height=dp(200))
+                box.add_widget(img)
+            elif b.get("body"):
+                lbl = KLabel(text=str(b["body"]), font_name=self.font_name,
+                             size_hint_y=None, height=dp(80))
+                lbl.bind(size=lambda w, _: setattr(w, "text_size", w.size))
+                box.add_widget(lbl)
+            if b.get("type") == "link" and b.get("url"):
+                btn = KButton(text=title or "فتح الرابط", font_name=self.font_name,
+                              size_hint_y=None, height=dp(46),
+                              background_color=(1, 0.42, 0, 1))
+                btn.bind(on_press=lambda inst, url=b["url"]: self.open_url(url))
+                box.add_widget(btn)
+        if not self.blocks:
+            lbl = KLabel(text="لا توجد إضافات حالياً — أضفها من لوحة التحكم",
+                         font_name=self.font_name)
+            box.add_widget(lbl)
 
     def open_url(self, url):
         """يفتح رابطاً في متصفح الهاتف أو سطح المكتب"""

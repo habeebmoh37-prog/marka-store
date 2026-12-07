@@ -676,7 +676,7 @@ def admin_save_ui():
     current = db.get_ui()
     text_keys = [
         "app_name", "hero_pill", "hero_title", "hero_subtitle", "hero_image", "announcement",
-        "nav_home", "nav_cart", "nav_orders", "nav_profile",
+        "nav_home", "nav_cart", "nav_orders", "nav_profile", "custom_css",
     ]
     for k in text_keys:
         if k in d:
@@ -691,6 +691,29 @@ def admin_save_ui():
         if isinstance(raw, str):
             raw = [x for x in raw.split(",") if x.strip()]
         current["category_ids"] = [int(x) for x in raw if str(x).strip().isdigit()]
+    if "blocks" in d:
+        raw = d["blocks"]
+        if isinstance(raw, str):
+            try:
+                raw = json.loads(raw)
+            except (ValueError, TypeError):
+                raw = []
+        blocks = []
+        if isinstance(raw, list):
+            for b in raw:
+                if not isinstance(b, dict):
+                    continue
+                blocks.append({
+                    "title": str(b.get("title", "")),
+                    "type": str(b.get("type", "text")),
+                    "body": str(b.get("body", "")),
+                    "image": str(b.get("image", "")),
+                    "url": str(b.get("url", "")),
+                    "position": str(b.get("position", "before_products")),
+                    "enabled": str(b.get("enabled", True)).lower() in ("1", "true", "yes", "on"),
+                    "sort": int(b.get("sort", 0) or 0),
+                })
+        current["blocks"] = blocks
     db.set_setting("ui", json.dumps(current, ensure_ascii=False))
     return ok({"ui": db.get_ui(), "message": "تم حفظ إعدادات الواجهة"})
 

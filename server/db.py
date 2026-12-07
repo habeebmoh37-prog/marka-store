@@ -166,6 +166,8 @@ DEFAULT_UI = {
     "nav_cart": "السلة",
     "nav_orders": "طلباتي",
     "nav_profile": "حسابي",
+    "custom_css": "",
+    "blocks": [],
     "sections": {
         "search": True, "categories": True, "deals": True,
         "favorites": True, "orders": True, "profile": True, "cart": True,
@@ -190,6 +192,8 @@ def get_ui():
     result["sections"] = sections
     ids = data.get("category_ids")
     result["category_ids"] = [int(x) for x in ids] if isinstance(ids, list) else []
+    blocks = data.get("blocks")
+    result["blocks"] = [b for b in blocks if isinstance(b, dict)] if isinstance(blocks, list) else []
     return result
 
 SAMPLE_CATEGORIES = [

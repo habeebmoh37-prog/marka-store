@@ -32,6 +32,17 @@ body {
 }
 body.no-scroll { overflow: hidden; }
 [hidden] { display: none !important; }
+
+/* مناطق الإضافات الحرة التي تُدار من لوحة التحكم */
+.custom-zone { margin: 18px auto; }
+.custom-zone:empty { display: none; }
+.custom-block { padding: 16px; margin: 10px 0; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.custom-block h3 { margin: 0 0 8px; font-size: 1.1rem; }
+.custom-block p { margin: 0; line-height: 1.8; }
+.custom-block img { max-width: 100%; height: auto; border-radius: 12px; display: block; }
+.custom-block a.btn-link { display: inline-block; margin-top: 8px; background: var(--orange); color: #fff; padding: 9px 18px; border-radius: 999px; font-weight: 700; }
+#customHero .custom-block { background: rgba(0,0,0,.45); color: #fff; border-color: rgba(255,255,255,.25); }
+#customHero .custom-block a.btn-link { background: #fff; color: #222; }
 button, input, select, textarea { font: inherit; }
 button { cursor: pointer; }
 a { color: inherit; text-decoration: none; }
