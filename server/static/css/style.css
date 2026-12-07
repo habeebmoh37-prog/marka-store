@@ -108,7 +108,7 @@ img { display: block; max-width: 100%; }
   position: relative; min-height: 470px; display: flex; align-items: center; overflow: hidden;
   background: #222 url("https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;
 }
-.hero-overlay { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.55) 45%, rgba(0,0,0,.15) 100%); }
+.hero-overlay { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.62) 0%, rgba(0,0,0,.35) 45%, rgba(0,0,0,.05) 100%); }
 .hero-content { position: relative; color: #fff; padding: 60px 0; max-width: 620px; margin-inline: auto 0; text-align: right; }
 .hero-pill { display: inline-block; background: var(--orange); color: #fff; padding: 5px 14px; border-radius: 999px; font-size: .78rem; font-weight: 700; margin-bottom: 16px; }
 .hero h1 { margin: 0; font-size: clamp(2.4rem, 6vw, 4.4rem); line-height: 1.08; font-weight: 800; letter-spacing: -.03em; }
