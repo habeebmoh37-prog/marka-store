@@ -56,6 +56,11 @@ class MarketApp(App):
     cart = ObjectProperty(None, allownone=True)
     font_name = StringProperty("Roboto")
     current_product = DictProperty({})
+    # تُحدَّث من لوحة التحكم بدون إعادة بناء التطبيق
+    nav_home = StringProperty("الرئيسية")
+    nav_cart = StringProperty("السلة")
+    nav_orders = StringProperty("طلباتي")
+    nav_profile = StringProperty("حسابي")
 
     def build(self):
         self._register_font()
@@ -124,6 +129,23 @@ class MarketApp(App):
     def _on_settings(self, res):
         if "error" not in res:
             self.settings = res
+            ui = res.get("ui") or {}
+            name = ui.get("app_name") or res.get("store_name") or APP_NAME
+            self.title = name
+            self.nav_home = ui.get("nav_home") or "الرئيسية"
+            self.nav_cart = ui.get("nav_cart") or "السلة"
+            self.nav_orders = ui.get("nav_orders") or "طلباتي"
+            self.nav_profile = ui.get("nav_profile") or "حسابي"
+            sections = ui.get("sections") or {}
+            nav = self.root.get_screen("home").ids.bottom_nav
+            for key, btn_id in (
+                ("search", "nav_search"), ("categories", "nav_categories"),
+                ("cart", "nav_cart"), ("orders", "nav_orders"),
+                ("profile", "nav_profile"),
+            ):
+                if key in sections and btn_id in nav.ids:
+                    nav.ids[btn_id].height = dp(0) if not sections[key] else dp(58)
+                    nav.ids[btn_id].disabled = not sections[key]
         else:
             self.toast("تعذر تحميل إعدادات المتجر")
 
@@ -145,7 +167,10 @@ class MarketApp(App):
         all_chip.category = {"id": None}
         all_chip.bind(on_press=lambda *_: self.load_products(None))
         box.add_widget(all_chip)
+        allowed = (self.settings.get("ui") or {}).get("category_ids") or []
         for c in res.get("categories", []):
+            if allowed and c.get("id") not in allowed:
+                continue
             chip = CategoryChip(text=c.get("name", ""), size_hint_x=None, width=dp(120))
             chip.category = c
             box.add_widget(chip)

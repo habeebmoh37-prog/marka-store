@@ -32,7 +32,13 @@
     orders: ['الطلبات', 'تابع الطلبات وغيّر حالتها مباشرة'],
     categories: ['الأقسام', 'نظّم منتجات المتجر في أقسام'],
     settings: ['الإعدادات', 'معلومات المتجر وربط بوابة الدفع Stripe'],
-    password: ['تغيير كلمة المرور', 'حدّث كلمة مرور دخول لوحة التحكم']
+    password: ['تغيير كلمة المرور', 'حدّث كلمة مرور دخول لوحة التحكم'],
+    ui: ['التحكم بالواجهة', 'عدّل البانر والأقسام وعناصر التطبيق والمتجر']
+  };
+
+  var SECTION_LABELS = {
+    search: 'مربع البحث', categories: 'شريط الأقسام', deals: 'العروض',
+    favorites: 'المفضلة', orders: 'طلباتي', profile: 'الحساب', cart: 'السلة'
   };
 
   var state = {
@@ -325,7 +331,7 @@
   }
 
   function loadAll() {
-    return Promise.all([loadStats(), loadCategories(), loadProducts(), loadOrders(), loadSettings()]);
+    return Promise.all([loadStats(), loadCategories(), loadProducts(), loadOrders(), loadSettings(), loadUI()]);
   }
 
   /* -------------------------------- العرض ----------------------------------- */
@@ -349,7 +355,8 @@
       $('pwdCurrent').value = '';
       $('pwdNew').value = '';
       $('pwdConfirm').value = '';
-    } else { loadStats(); loadOrders(); }
+    } else if (tab === 'ui') loadUI();
+    else { loadStats(); loadOrders(); }
   }
 
   function categoryName(id) {
@@ -820,6 +827,88 @@
     });
   }
 
+  /* ----------------------------- التحكم بالواجهة ----------------------------- */
+  function loadUI() {
+    return api('/api/admin/ui').then(function (data) {
+      var u = data.ui || {};
+      $('uiAppName').value = u.app_name || '';
+      $('uiHeroPill').value = u.hero_pill || '';
+      $('uiHeroTitle').value = u.hero_title || '';
+      $('uiHeroSubtitle').value = u.hero_subtitle || '';
+      $('uiHeroImage').value = u.hero_image || '';
+      $('uiAnnouncement').value = u.announcement || '';
+      $('uiNavHome').value = u.nav_home || '';
+      $('uiNavCart').value = u.nav_cart || '';
+      $('uiNavOrders').value = u.nav_orders || '';
+      $('uiNavProfile').value = u.nav_profile || '';
+
+      var secBox = $('uiSections');
+      secBox.innerHTML = '';
+      Object.keys(SECTION_LABELS).forEach(function (key) {
+        var label = document.createElement('label');
+        label.style.cssText = 'display:flex;align-items:center;gap:6px';
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.id = 'uiSec_' + key;
+        cb.checked = !!(u.sections && u.sections[key]);
+        label.appendChild(cb);
+        label.appendChild(document.createTextNode(' ' + SECTION_LABELS[key]));
+        secBox.appendChild(label);
+      });
+
+      var catBox = $('uiCategories');
+      catBox.innerHTML = '';
+      var selected = (u.category_ids || []).map(String);
+      state.categories.forEach(function (c) {
+        var label = document.createElement('label');
+        label.style.cssText = 'display:flex;align-items:center;gap:6px';
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = c.id;
+        cb.checked = selected.length === 0 || selected.indexOf(String(c.id)) !== -1;
+        label.appendChild(cb);
+        label.appendChild(document.createTextNode(' ' + esc(c.name)));
+        catBox.appendChild(label);
+      });
+    }).catch(function (err) {
+      toast('تعذر تحميل إعدادات الواجهة: ' + err.message, 'error');
+    });
+  }
+
+  function saveUI(e) {
+    if (e) e.preventDefault();
+    var sections = {};
+    Object.keys(SECTION_LABELS).forEach(function (key) {
+      sections[key] = $('uiSec_' + key).checked;
+    });
+    var checked = [].slice.call($('uiCategories').querySelectorAll('input:checked'))
+      .map(function (cb) { return cb.value; });
+    var all = [].slice.call($('uiCategories').querySelectorAll('input'));
+    var categoryIds = checked.length === all.length ? [] : checked;
+
+    var payload = {
+      app_name: $('uiAppName').value.trim(),
+      hero_pill: $('uiHeroPill').value.trim(),
+      hero_title: $('uiHeroTitle').value,
+      hero_subtitle: $('uiHeroSubtitle').value.trim(),
+      hero_image: $('uiHeroImage').value.trim(),
+      announcement: $('uiAnnouncement').value.trim(),
+      nav_home: $('uiNavHome').value.trim(),
+      nav_cart: $('uiNavCart').value.trim(),
+      nav_orders: $('uiNavOrders').value.trim(),
+      nav_profile: $('uiNavProfile').value.trim(),
+      sections: sections,
+      category_ids: categoryIds
+    };
+    var btn = $('uiSaveBtn');
+    setBusy(btn, true, 'جارٍ الحفظ...');
+    api('/api/admin/ui', { method: 'POST', body: payload }).then(function (data) {
+      toast((data && data.message) || 'تم حفظ إعدادات الواجهة');
+    }).catch(function (err) {
+      toast('تعذر حفظ إعدادات الواجهة: ' + err.message, 'error');
+    }).then(function () { setBusy(btn, false); });
+  }
+
   /* -------------------------------- الأحداث --------------------------------- */
   function wireEvents() {
     $('loginForm').addEventListener('submit', function (e) {
@@ -902,6 +991,7 @@
 
     $('settingsSaveBtn').addEventListener('click', saveSettings);
     $('passwordForm').addEventListener('submit', changeAdminPassword);
+    $('uiForm').addEventListener('submit', saveUI);
   }
 
   /* -------------------------------- البداية ---------------------------------- */

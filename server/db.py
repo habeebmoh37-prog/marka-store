@@ -155,6 +155,43 @@ DEFAULT_SETTINGS = {
     "stripe_webhook_secret": "",
 }
 
+DEFAULT_UI = {
+    "app_name": "ابو حبيب شوب",
+    "hero_pill": "كل ما يحتاجه بيتك ✨",
+    "hero_title": "أثاث ومطبخ\nومستلزمات بيتك",
+    "hero_subtitle": "أدوات منزلية، أثاث مطبخي، ديكور ومناظر.. اكتشف تشكيلة مختارة تناسب بيتك وميزانيتك.",
+    "hero_image": "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1600&q=80",
+    "announcement": "خصومات حتى 70% على تشكيلة مختارة | إرجاع سهل خلال 14 يوماً",
+    "nav_home": "الرئيسية",
+    "nav_cart": "السلة",
+    "nav_orders": "طلباتي",
+    "nav_profile": "حسابي",
+    "sections": {
+        "search": True, "categories": True, "deals": True,
+        "favorites": True, "orders": True, "profile": True, "cart": True,
+    },
+    "category_ids": [],  # فارغ = كل الأقسام ظاهرة
+}
+
+
+def get_ui():
+    """إعدادات واجهة المتجر/التطبيق مع قيم افتراضية للنواقص."""
+    try:
+        data = json.loads(get_setting("ui", "") or "{}")
+        if not isinstance(data, dict):
+            data = {}
+    except (ValueError, TypeError):
+        data = {}
+    result = dict(DEFAULT_UI)
+    result.update(data)
+    sections = dict(DEFAULT_UI["sections"])
+    if isinstance(data.get("sections"), dict):
+        sections.update(data["sections"])
+    result["sections"] = sections
+    ids = data.get("category_ids")
+    result["category_ids"] = [int(x) for x in ids] if isinstance(ids, list) else []
+    return result
+
 SAMPLE_CATEGORIES = [
     ("إلكترونيات", "https://images.unsplash.com/photo-1498049794561-7780e7231661?w=400&q=80", 1),
     ("ملابس وأزياء", "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=400&q=80", 2),
@@ -202,6 +239,10 @@ def init_db():
             conn.execute(
                 "INSERT OR IGNORE INTO settings(key, value) VALUES(?, ?)", (key, value)
             )
+        conn.execute(
+            "INSERT OR IGNORE INTO settings(key, value) VALUES('ui', ?)",
+            (json.dumps(DEFAULT_UI, ensure_ascii=False),),
+        )
 
         if not conn.execute("SELECT COUNT(*) FROM users").fetchone()[0]:
             conn.execute(

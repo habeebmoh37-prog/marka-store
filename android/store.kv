@@ -34,16 +34,28 @@
             pos: self.pos
             size: self.size
     NavButton:
-        text: 'الرئيسية'
+        id: nav_search
+        text: '🔍 بحث'
         on_press: app.navigate('home')
     NavButton:
-        text: 'السلة'
+        id: nav_categories
+        text: '📂 الأقسام'
+        on_press: app.navigate('home')
+    NavButton:
+        id: nav_home
+        text: app.nav_home
+        on_press: app.navigate('home')
+    NavButton:
+        id: nav_cart
+        text: app.nav_cart
         on_press: app.navigate('cart')
     NavButton:
-        text: 'طلباتي'
+        id: nav_orders
+        text: app.nav_orders
         on_press: app.load_orders()
     NavButton:
-        text: 'حسابي'
+        id: nav_profile
+        text: app.nav_profile
         on_press: app.navigate('profile')
 
 # ------------------------------------------------------------- custom rows
@@ -326,6 +338,7 @@
                 spacing: dp(8)
                 padding: dp(8)
         BottomNav:
+            id: bottom_nav
 
 <ProductScreen@Screen>:
     name: 'product'

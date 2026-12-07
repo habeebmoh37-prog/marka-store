@@ -146,7 +146,8 @@
   /* ------------------------------ العرض ------------------------------ */
   function applySettings() {
     const s = state.settings;
-    const name = s.store_name || 'ماركة';
+    const ui = s.ui || {};
+    const name = ui.app_name || s.store_name || 'ماركة';
     document.title = name + ' | تسوّق أونلاين';
     document.querySelectorAll('.logo').forEach(function (el) {
       el.setAttribute('aria-label', name + ' - الرئيسية');
@@ -158,6 +159,30 @@
     if (copy) copy.textContent = '© 2026 ' + name + '. جميع الحقوق محفوظة.';
     const search = $('searchInput');
     if (search) search.placeholder = 'ابحث في ' + name + '...';
+
+    if ($('heroPill') && ui.hero_pill) $('heroPill').textContent = ui.hero_pill;
+    if ($('heroTitle') && ui.hero_title) {
+      $('heroTitle').innerHTML = esc(ui.hero_title).replace(/\n/g, '<br>');
+    }
+    if ($('heroSubtitle') && ui.hero_subtitle) $('heroSubtitle').textContent = ui.hero_subtitle;
+    if ($('heroSection') && ui.hero_image && /^https?:\/\//i.test(ui.hero_image)) {
+      $('heroSection').style.backgroundImage = 'url("' + ui.hero_image.replace(/"/g, '') + '")';
+    }
+    if ($('announcementInner') && ui.announcement) {
+      $('announcementInner').innerHTML = ui.announcement.split('|')
+        .map(function (x) { return '<span>' + esc(x.trim()) + '</span>'; })
+        .join('<span class="announcement-dot">•</span>');
+    }
+
+    const sec = ui.sections || {};
+    const map = {
+      search: ['searchBox'], categories: ['categoriesSection', 'mainNav'],
+      deals: ['dealsSection'], favorites: ['favBtn'], profile: ['userBtn'], cart: ['cartBtn']
+    };
+    Object.keys(map).forEach(function (key) {
+      if (!(key in sec)) return;
+      map[key].forEach(function (id) { const el = $(id); if (el) el.hidden = !sec[key]; });
+    });
   }
 
   function renderNav() {
@@ -251,7 +276,11 @@
     try {
       const res = await api('/api/products?' + params.toString());
       state.total = Number(res.total || 0);
-      const list = res.products || [];
+      let list = res.products || [];
+      const allowed = (state.settings.ui && state.settings.ui.category_ids) || [];
+      if (allowed.length) list = list.filter(function (p) {
+        return allowed.indexOf(Number(p.category_id)) !== -1;
+      });
       state.products = append ? state.products.concat(list) : list;
       renderProducts(append);
       renderResultsInfo();
@@ -848,8 +877,19 @@
       api('/api/categories'),
       api('/api/products?limit=200')
     ]);
-    if (results[0].status === 'fulfilled') state.categories = results[0].value.categories || [];
-    if (results[1].status === 'fulfilled') state.catalog = results[1].value.products || [];
+    const allowed = (state.settings.ui && state.settings.ui.category_ids) || [];
+    if (results[0].status === 'fulfilled') {
+      state.categories = results[0].value.categories || [];
+      if (allowed.length) state.categories = state.categories.filter(function (c) {
+        return allowed.indexOf(Number(c.id)) !== -1;
+      });
+    }
+    if (results[1].status === 'fulfilled') {
+      state.catalog = results[1].value.products || [];
+      if (allowed.length) state.catalog = state.catalog.filter(function (p) {
+        return allowed.indexOf(Number(p.category_id)) !== -1;
+      });
+    }
 
     renderNav();
     renderCategories();

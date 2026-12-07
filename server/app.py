@@ -185,6 +185,7 @@ def public_settings():
             "currency_label": currency_label(),
             "stripe_public_key": db.get_setting("stripe_public_key", ""),
             "payment_methods": ["stripe", "cod"],
+            "ui": db.get_ui(),
         }
     )
 
@@ -660,6 +661,38 @@ def admin_save_settings():
         if k in d and str(d[k]).strip() != "":
             db.set_setting(k, str(d[k]).strip())
     return ok({"settings": db.all_settings(), "message": "تم حفظ الإعدادات"})
+
+
+@app.route("/api/admin/ui")
+@admin_required
+def admin_get_ui():
+    return ok({"ui": db.get_ui()})
+
+
+@app.route("/api/admin/ui", methods=["POST"])
+@admin_required
+def admin_save_ui():
+    d = body()
+    current = db.get_ui()
+    text_keys = [
+        "app_name", "hero_pill", "hero_title", "hero_subtitle", "hero_image", "announcement",
+        "nav_home", "nav_cart", "nav_orders", "nav_profile",
+    ]
+    for k in text_keys:
+        if k in d:
+            current[k] = str(d[k])
+    sections = d.get("sections")
+    if isinstance(sections, dict):
+        for k in current["sections"]:
+            if k in sections:
+                current["sections"][k] = str(sections[k]).lower() in ("1", "true", "yes", "on")
+    if "category_ids" in d:
+        raw = d["category_ids"]
+        if isinstance(raw, str):
+            raw = [x for x in raw.split(",") if x.strip()]
+        current["category_ids"] = [int(x) for x in raw if str(x).strip().isdigit()]
+    db.set_setting("ui", json.dumps(current, ensure_ascii=False))
+    return ok({"ui": db.get_ui(), "message": "تم حفظ إعدادات الواجهة"})
 
 
 # ---------------------------------------------------------------- errors
