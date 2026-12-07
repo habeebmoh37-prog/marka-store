@@ -106,7 +106,7 @@ img { display: block; max-width: 100%; }
 /* ---------- الهيرو ---------- */
 .hero {
   position: relative; min-height: 470px; display: flex; align-items: center; overflow: hidden;
-  background: #222 url("https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;
+  background: #222 url("https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1600&q=80") center/cover no-repeat;
 }
 .hero-overlay { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.82) 0%, rgba(0,0,0,.55) 45%, rgba(0,0,0,.15) 100%); }
 .hero-content { position: relative; color: #fff; padding: 60px 0; max-width: 620px; margin-inline: auto 0; text-align: right; }

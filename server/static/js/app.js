@@ -153,7 +153,7 @@
       el.innerHTML = esc(name) + '<span>.</span>';
     });
     const meta = $('metaDesc');
-    if (meta) meta.setAttribute('content', name + ' - وجهتك التسوقية للأزياء والإلكترونيات والمنزل بأفضل الأسعار');
+    if (meta) meta.setAttribute('content', name + ' - أثاث منزلي ومطبخي وأدوات منزلية وديكور بأفضل الأسعار');
     const copy = $('footerCopy');
     if (copy) copy.textContent = '© 2026 ' + name + '. جميع الحقوق محفوظة.';
     const search = $('searchInput');
